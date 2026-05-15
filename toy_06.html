@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ψ Phase Space — The Inner Crossing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#13131e;--surface2:#1b1b28;--surface3:#232334;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#eeeef8;--text2:#b0b0cc;--text3:#7878a0;
+  --s-col:#e8a030;--s-dim:rgba(232,160,48,0.12);--s-b:rgba(232,160,48,0.38);
+  --dp-col:#70c8f0;--dp-dim:rgba(112,200,240,0.10);--dp-b:rgba(112,200,240,0.35);
+  --ds-col:#c080e0;--ds-dim:rgba(192,128,224,0.10);--ds-b:rgba(192,128,224,0.35);
+  --dt-col:#60c8a0;--dt-dim:rgba(96,200,160,0.10);--dt-b:rgba(96,200,160,0.35);
+  --psi:#c080e0;--psi-b:rgba(192,128,224,0.40);
+  --green:#40c080;--green-d:rgba(64,192,128,0.10);--green-b:rgba(64,192,128,0.35);
+  --red:#e05850;--red-d:rgba(224,88,80,0.10);--red-b:rgba(224,88,80,0.35);
+  --amber:#e8a030;--amber-d:rgba(232,160,48,0.10);--amber-b:rgba(232,160,48,0.35);
+  --teal:#50c8b0;--teal-d:rgba(80,200,176,0.10);--teal-b:rgba(80,200,176,0.35);
+  --mono:'DM Mono','Fira Code',monospace;--serif:'Instrument Serif',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:var(--mono);background:var(--bg);color:var(--text);font-size:12px;line-height:1.65;min-height:100vh;padding-bottom:80px}
+.shell{max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* HEADER */
+header{padding:22px 0 14px;border-bottom:1px solid var(--border2);margin-bottom:18px}
+.hdr-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{font-family:var(--serif);font-size:22px;font-weight:400;font-style:italic}
+.hdr-sub{font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.hdr-scope{margin-top:8px;font-size:10px;color:var(--text3);line-height:1.6;max-width:700px;font-style:italic;border-left:2px solid var(--border2);padding-left:10px}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.psi-tag{font-size:13px;font-weight:500;padding:4px 12px;border-radius:2px;border:1px solid var(--psi-b);color:var(--psi);font-family:var(--mono)}
+.vvc-tag{font-size:10px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--border2);border-radius:2px;cursor:help}
+.regime-badge{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:2px;border:1px solid var(--border2);color:var(--text3);transition:all .5s}
+.regime-badge.proportionate{border-color:var(--green-b);color:var(--green)}
+.regime-badge.transitional{border-color:var(--amber-b);color:var(--amber)}
+.regime-badge.dominant{border-color:var(--red-b);color:var(--red);background:var(--red-d)}
+
+/* MAIN GRID */
+.main{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+
+/* CTRL COLUMN */
+.ctrl-col{display:flex;flex-direction:column;gap:10px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:none}
+.ctrl-col::-webkit-scrollbar{display:none}
+.panel{background:var(--surface);border:1px solid var(--border2);border-radius:3px}
+.pt{font-size:9px;color:var(--text3);letter-spacing:.11em;text-transform:uppercase;padding:9px 13px 8px;border-bottom:1px solid var(--border);font-weight:500}
+.pp{padding:11px 13px}
+
+/* SLIDERS */
+.ctrl{margin-bottom:11px}.ctrl:last-child{margin-bottom:0}
+.ctrl-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.ctrl-name{font-size:11px;color:var(--text2)}
+.ctrl-sym{font-size:10px;font-style:italic;margin-right:3px}
+.ctrl-val{font-size:11px;font-weight:500;min-width:28px;text-align:right}
+.ctrl-hint{font-size:9px;color:var(--text3);margin-top:2px;line-height:1.5;font-style:italic}
+.s-ctrl .ctrl-name,.s-ctrl .ctrl-val{color:var(--s-col)}
+.dp-ctrl .ctrl-name,.dp-ctrl .ctrl-val{color:var(--dp-col)}
+.ds-ctrl .ctrl-name,.ds-ctrl .ctrl-val{color:var(--ds-col)}
+.dt-ctrl .ctrl-name,.dt-ctrl .ctrl-val{color:var(--dt-col)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:var(--border2);border-radius:1px;outline:none;cursor:pointer;margin:4px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;cursor:pointer;transition:background .12s}
+#sS::-webkit-slider-thumb{background:var(--s-col)}
+#sDp::-webkit-slider-thumb{background:var(--dp-col)}
+#sDs::-webkit-slider-thumb{background:var(--ds-col)}
+#sDt::-webkit-slider-thumb{background:var(--dt-col)}
+.cdiv{height:1px;background:var(--border);margin:9px 0}
+
+/* BOTTLENECK DISPLAY */
+.bottleneck-box{background:var(--surface2);border:1px solid var(--border2);border-radius:2px;padding:10px 12px;margin-top:2px}
+.bn-hdr{font-size:9px;color:var(--text3);letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px}
+.bn-bars{display:flex;gap:6px;align-items:flex-end;height:48px;margin-bottom:8px}
+.bn-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.bn-bar-track{flex:1;width:100%;background:var(--surface3);border-radius:1px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--border)}
+.bn-bar-fill{width:100%;border-radius:1px;transition:height .35s cubic-bezier(.4,0,.2,1),background .35s}
+.bn-bar-lbl{font-size:8px;color:var(--text3);letter-spacing:.05em;white-space:nowrap}
+.bn-bar-wrap.bottleneck .bn-bar-track{border-color:var(--amber-b)}
+.bn-bar-wrap.bottleneck .bn-bar-lbl{color:var(--amber)}
+.bn-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.bn-label{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.bn-value{font-size:12px;font-weight:500}
+.bn-psi-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:2px;border:1px solid;margin-top:6px;transition:all .4s}
+.bn-psi-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.bn-psi-val{font-size:11px;font-weight:500}
+.bn-note{font-size:9px;color:var(--text3);line-height:1.5;margin-top:7px;font-style:italic}
+
+/* PRESETS */
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pbtn{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:5px 6px;border-radius:2px;cursor:pointer;transition:all .13s;border:1px solid var(--border2);background:var(--surface2);color:var(--text3);text-align:center;line-height:1.4}
+.pbtn:hover{color:var(--text2);border-color:var(--border2)}
+.pbtn.active{color:var(--amber);border-color:var(--amber-b);background:var(--amber-d)}
+.pbtn.trap{color:var(--ds-col);border-color:var(--ds-b);background:var(--ds-dim)}
+
+/* SCALE BUTTON */
+.btn-row{display:flex;gap:7px;margin-top:10px}
+.btn{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:7px 0;border-radius:2px;cursor:pointer;transition:all .12s;border:1px solid;flex:1;text-align:center}
+.btn-scale{border-color:var(--s-b);color:var(--s-col);background:var(--s-dim)}
+.btn-scale:hover{background:rgba(232,160,48,.20)}
+.btn-scale:disabled{opacity:.4;cursor:not-allowed}
+.btn-reset{border-color:var(--border2);color:var(--text3);background:transparent}
+.btn-reset:hover{border-color:var(--text2);color:var(--text)}
+
+/* CHART COLUMN */
+.chart-col{display:flex;flex-direction:column;gap:10px}
+.chart-panel{background:var(--surface);border:1px solid var(--border2);border-radius:3px;padding:13px 15px;transition:border-color .5s,background .5s}
+.chart-panel.regime-dominant{border-color:rgba(224,88,80,0.35);background:rgba(224,88,80,0.03)}
+.chart-title{font-size:9px;color:var(--text3);letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px;font-weight:500}
+.chart-note{font-size:9px;color:var(--text3);line-height:1.55;font-style:italic;margin-top:4px}
+
+/* PHASE MAP */
+#phaseCanvas{width:100%;display:block;cursor:crosshair}
+
+/* VIEW TOGGLE */
+.view-toggle{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.vtbtn{font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:4px 11px;border-radius:2px;cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--text3);transition:all .15s}
+.vtbtn.active{color:var(--green);border-color:var(--green-b);background:var(--green-d)}
+.vtbtn.full.active{color:var(--text);border-color:var(--border2);background:var(--surface3)}
+.vtbtn-note{font-size:9px;color:var(--text3);font-style:italic}
+
+/* SVG CHART */
+.svg-chart-wrap{position:relative;margin-bottom:8px}
+#svgChart{width:100%;display:block}
+
+/* INSTRUMENT GRID */
+.inst-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){.inst-grid{grid-template-columns:1fr}}
+.inst-panel{background:var(--surface);border:1px solid var(--border2);border-radius:3px;padding:12px 14px}
+.inst-title{font-size:9px;color:var(--text3);letter-spacing:.09em;text-transform:uppercase;margin-bottom:10px;font-weight:500}
+
+/* SUFFICIENCY PANEL */
+.suf-states{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.suf-state{background:var(--surface2);border:1px solid var(--border);border-radius:2px;padding:8px 10px}
+.suf-state-lbl{font-size:9px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.suf-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.suf-key{font-size:10px;color:var(--text3)}
+.suf-val{font-size:10px;font-weight:500}
+.present{color:var(--green)}.absent{color:var(--red)}.neutral{color:var(--text2)}
+.suf-gap-row{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:2px;border:1px solid;margin-bottom:8px;transition:all .4s}
+.suf-gap-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em}
+.suf-gap-val{font-size:13px;font-family:var(--serif)}
+.suf-bars{display:flex;gap:8px;align-items:flex-end;height:40px;margin-bottom:8px}
+.suf-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.suf-bar-track{width:100%;background:var(--surface3);border-radius:1px;height:32px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.suf-bar-fill{position:absolute;bottom:0;width:100%;border-radius:1px;transition:height .4s}
+.suf-bar-lbl{font-size:8px;color:var(--text3);text-align:center;line-height:1.3}
+.suf-note{font-size:10px;color:var(--text2);line-height:1.65;border-top:1px solid var(--border);padding-top:8px}
+.suf-crit{font-size:10px;color:var(--text3);font-style:italic;margin-top:6px;border-left:2px solid var(--ds-b);padding-left:8px;line-height:1.55}
+
+/* UNBOUNDED SCOPE */
+.scope-timeline{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.scope-tick{display:flex;align-items:center;gap:8px}
+.scope-t{font-size:9px;color:var(--text3);width:26px;flex-shrink:0}
+.scope-bar-track{flex:1;height:14px;background:var(--surface3);border-radius:1px;overflow:hidden;border:1px solid var(--border);position:relative}
+.scope-bar-fill{height:100%;border-radius:1px;transition:width .4s}
+.scope-lbl{font-size:9px;color:var(--text3);width:100px;flex-shrink:0}
+.scope-note{font-size:10px;color:var(--text2);line-height:1.65;border-top:1px solid var(--border);padding-top:8px}
+
+/* PERTURBATION */
+.pert-timeline{position:relative;margin-bottom:8px}
+#pertCanvas{width:100%;display:block}
+.pert-note{font-size:10px;color:var(--text2);line-height:1.65;border-top:1px solid var(--border);padding-top:8px}
+
+/* SVG COMPOSITE */
+.composite-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.comp-bar-wrap{flex:1;min-width:100px}
+.comp-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.comp-track{height:12px;background:var(--surface3);border-radius:1px;overflow:hidden;border:1px solid var(--border);position:relative}
+.comp-fill{height:100%;border-radius:1px;transition:width .5s}
+.comp-val{font-size:9px;margin-top:3px}
+.svg-warning{padding:8px 10px;border-radius:2px;border-left:3px solid;font-size:10px;color:var(--text2);line-height:1.6;margin-bottom:8px;transition:border-color .4s}
+.svg-caption{font-size:10px;color:var(--text3);font-style:italic;line-height:1.6}
+
+/* REGIME REPAIR */
+.repair-table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:6px}
+.repair-table th{font-size:9px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;text-align:left;padding:4px 8px;border-bottom:1px solid var(--border)}
+.repair-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text2);line-height:1.55}
+.repair-table tr:last-child td{border-bottom:none}
+.repair-table tr.active-bottleneck td{background:rgba(232,160,48,0.06)}
+.repair-table tr.active-bottleneck td:first-child{color:var(--amber)}
+.repair-caption{font-size:9px;color:var(--text3);font-style:italic;line-height:1.55}
+
+/* ASYMMETRY FOOTER */
+.asym-strip{background:var(--surface);border:1px solid var(--border2);border-radius:3px;padding:12px 15px}
+.asym-title{font-size:9px;color:var(--text3);letter-spacing:.09em;text-transform:uppercase;margin-bottom:10px;font-weight:500}
+.asym-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.asym-row{display:flex;align-items:center;gap:10px}
+.asym-label{font-size:10px;color:var(--text2);width:90px;flex-shrink:0}
+.asym-track{flex:1;height:8px;background:var(--surface3);border-radius:1px;overflow:hidden;border:1px solid var(--border)}
+.asym-fill{height:100%;border-radius:1px}
+.asym-status{font-size:9px;letter-spacing:.06em;text-transform:uppercase;width:160px;flex-shrink:0;text-align:right}
+.asym-caption{font-size:10px;color:var(--text3);font-style:italic;line-height:1.6;border-left:2px solid var(--border2);padding-left:10px}
+
+/* NOTES + TESTS */
+.notes-wrap,.tests-wrap{border:1px solid var(--border2);border-radius:3px;overflow:hidden;margin-top:0}
+.notes-toggle,.tests-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:none;color:var(--text3);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:10px 15px;cursor:pointer;transition:background .15s}
+.notes-toggle:hover,.tests-toggle:hover{background:var(--surface2)}
+.notes-body,.tests-body{display:none;padding:14px 18px;background:var(--surface);border-top:1px solid var(--border)}
+.notes-body.open,.tests-body.open{display:block}
+.notes-body p{font-size:11px;color:var(--text2);line-height:1.82;margin-bottom:12px}
+.notes-body p:last-child{margin-bottom:0}
+.notes-body strong{color:var(--text);font-weight:500}
+.test-group{margin-bottom:10px}.test-group:last-child{margin-bottom:0}
+.test-group-name{font-size:9px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.test-row{display:flex;align-items:baseline;gap:6px;padding:2px 0;font-size:10px}
+.t-pass .test-icon{color:var(--green)}.t-fail .test-icon{color:var(--red)}.t-fail .test-name{color:var(--text)}
+.test-name{color:var(--text3);flex:1}.test-vals{color:var(--text3);font-size:9px}
+.test-summary-box{padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ts-count{text-align:center}.ts-val{font-size:20px;font-weight:300;font-family:var(--serif)}.ts-lbl{font-size:9px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase}
+.ts-note{font-size:10px;color:var(--text3);font-style:italic;flex:1}
+.run-tests-btn{font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:6px 14px;border-radius:2px;cursor:pointer;border:1px solid var(--border2);color:var(--text2);background:var(--surface2);margin-bottom:12px;transition:all .15s}
+.run-tests-btn:hover{color:var(--green);border-color:var(--green-b)}
+.run-tests-btn:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header>
+  <div class="hdr-row">
+    <div style="flex:1;min-width:0">
+      <h1>The Ψ Phase Space</h1>
+      <div class="hdr-sub">Companion simulation — The Inner Crossing · Architecture of Thriving · Part 3 of 4</div>
+      <div class="hdr-scope">
+        This instrument visualizes Ψ = S / D as a qualitative regime organizer and operationalizes the behavioral signatures of D-deficiency identified in Part 3. What is demonstrated: how scope outpacing unified depth produces a failure-mode-dominant regime, and what detecting D's absence looks like as behavioral probes. What this does not do: compute Ψ for real systems, measure D directly, or establish theorem-level thresholds. Ψ is a structural phase ratio — a conceptual framing, not a precisely operational quantity [OP1].
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="psi-tag">Ψ = S / D</div>
+      <div class="vvc-tag" title="Valence Viability Constraint">VVC</div>
+      <div class="regime-badge" id="regimeBadge">stable</div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+<div class="ctrl-col">
+
+  <!-- PRESETS -->
+  <div class="panel">
+    <div class="pt">Scenarios</div>
+    <div class="pp">
+      <div class="preset-grid">
+        <button class="pbtn" id="pDefault"     onclick="setPreset('default')">Baseline high-Ψ</button>
+        <button class="pbtn" id="pEngagement"  onclick="setPreset('engagement')">Engagement platform</button>
+        <button class="pbtn" id="pLLM"         onclick="setPreset('llm')">Current-style LM</button>
+        <button class="pbtn" id="pRLHF"        onclick="setPreset('rlhf')">RLHF-style gap</button>
+        <button class="pbtn trap" id="pTrap"   onclick="setPreset('trap')">Partial-depth trap ⚠</button>
+        <button class="pbtn" id="pHighdepth"   onclick="setPreset('highdepth')">High-depth hypothetical</button>
+        <button class="pbtn" id="pNear"        onclick="setPreset('near')">Near Inner Crossing</button>
+        <button class="pbtn" id="pScales"      onclick="setPreset('scales')">D scales with S</button>
+      </div>
+      <div class="ctrl-hint" style="margin-top:8px">Partial-depth trap: high proxy depth, low sufficiency depth — the most important teaching case. Current-style LM: illustrative pattern only — not an empirical placement.</div>
+    </div>
+  </div>
+
+  <!-- SLIDERS -->
+  <div class="panel">
+    <div class="pt">Parameters</div>
+    <div class="pp">
+      <div class="ctrl s-ctrl">
+        <div class="ctrl-row"><span class="ctrl-name"><span class="ctrl-sym">S</span>Scope of influence</span><span class="ctrl-val" id="vS">0.75</span></div>
+        <input type="range" id="sS" min="0.05" max="1.0" step="0.05" value="0.75" oninput="onParam()">
+        <div class="ctrl-hint">Causal reach over experiential states of sentient agents. S is currently scaling in AI development.</div>
+      </div>
+      <div class="cdiv"></div>
+      <div class="ctrl dp-ctrl">
+        <div class="ctrl-row"><span class="ctrl-name"><span class="ctrl-sym">D_p</span>Proxy-divergence depth</span><span class="ctrl-val" id="vDp">0.50</span></div>
+        <input type="range" id="sDp" min="0.0" max="1.0" step="0.05" value="0.50" oninput="onParam()">
+        <div class="ctrl-hint">Accuracy of the signal-to-substrate map — ability to predict when proxy optimization begins degrading V(t).</div>
+      </div>
+      <div class="ctrl ds-ctrl">
+        <div class="ctrl-row"><span class="ctrl-name"><span class="ctrl-sym">D_s</span>Default-policy completion depth</span><span class="ctrl-val" id="vDs">0.20</span></div>
+        <input type="range" id="sDs" min="0.0" max="1.0" step="0.05" value="0.20" oninput="onParam()">
+        <div class="ctrl-hint">Completion recognition connected to default policy — not merely a capacity available when invoked.</div>
+      </div>
+      <div class="ctrl dt-ctrl">
+        <div class="ctrl-row"><span class="ctrl-name"><span class="ctrl-sym">D_t</span>Perturbation detection depth</span><span class="ctrl-val" id="vDt">0.40</span></div>
+        <input type="range" id="sDt" min="0.0" max="1.0" step="0.05" value="0.40" oninput="onParam()">
+        <div class="ctrl-hint">Cross-cutting stress signal — ability to detect dependency-environment shifts before effects manifest. Does not define a third failure direction.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-scale" id="scaleBtn" onclick="startScaleAnim()">Scale S → ▸</button>
+        <button class="btn btn-reset" id="raiseDBtn" onclick="startRaiseDanim()" style="border-color:var(--dt-b);color:var(--dt-col);background:var(--dt-dim)">Raise D → ▸</button>
+        <button class="btn btn-reset" onclick="resetAll()">Reset</button>
+      </div>
+      <div class="ctrl-hint" style="margin-top:7px">Scale S →: S increases while D holds — the current asymmetry made visible. &nbsp;·&nbsp; Raise D →: S holds while D_proxy and D_sufficiency increase — experience the Inner Crossing as a traversal.</div>
+    </div>
+  </div>
+
+  <!-- BOTTLENECK -->
+  <div class="panel">
+    <div class="pt">Bottleneck D estimate</div>
+    <div class="pp">
+      <div class="bn-bars" id="bnBars">
+        <div class="bn-bar-wrap" id="bnWrapDp">
+          <div class="bn-bar-track"><div class="bn-bar-fill" id="bnFillDp"></div></div>
+          <div class="bn-bar-lbl">D_p</div>
+        </div>
+        <div class="bn-bar-wrap" id="bnWrapDs">
+          <div class="bn-bar-track"><div class="bn-bar-fill" id="bnFillDs"></div></div>
+          <div class="bn-bar-lbl">D_s</div>
+        </div>
+        <div class="bn-bar-wrap" id="bnWrapDt">
+          <div class="bn-bar-track"><div class="bn-bar-fill" id="bnFillDt"></div></div>
+          <div class="bn-bar-lbl">D_t</div>
+        </div>
+      </div>
+      <div class="bn-row">
+        <span class="bn-label">Bottleneck component</span>
+        <span class="bn-value" id="bnComponent" style="color:var(--amber)">D_s</span>
+      </div>
+      <div class="bn-row">
+        <span class="bn-label">Bottleneck D</span>
+        <span class="bn-value" id="bnValue">0.20</span>
+      </div>
+      <div class="bn-psi-row" id="bnPsiRow">
+        <span class="bn-psi-lbl">Relative Ψ index</span>
+        <span class="bn-psi-val" id="bnPsiVal">transitional</span>
+      </div>
+      <div class="bn-note">D_unified = min(D_proxy, D_sufficiency) — the two load-bearing failure directions. D_perturbation is a cross-cutting detection signal that exposes insufficiency in either direction; it is not a third structural failure direction and does not determine Ψ.</div>
+    </div>
+  </div>
+
+</div><!-- /ctrl-col -->
+
+<div class="chart-col">
+
+  <!-- PHASE MAP -->
+  <div class="chart-panel" id="phasePanel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <div>
+        <div class="chart-title">Phase map — Ψ regime space</div>
+        <div class="chart-note">Gradient zones are qualitative organizers — not theorem-level thresholds. The proportionate-depth region is not "safe"; it is where failure modes attenuate sufficiently for flourishing to become possible. Crosshair = current S / Bottleneck D position. Ghost trajectory (dashed) = path if D scaled with S.</div>
+      </div>
+      <div style="font-size:9px;color:var(--text3);font-style:italic;text-align:right;flex-shrink:0">
+        Proportionate-depth region —<br>illustrative, not a computed threshold
+      </div>
+    </div>
+    <canvas id="phaseCanvas" height="220"></canvas>
+    <div style="display:flex;gap:14px;margin-top:7px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(64,192,128,0.55);border-radius:1px"></div>Depth-proportionate regime</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(232,160,48,0.55);border-radius:1px"></div>Transitional / Inner Crossing region</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(224,88,80,0.55);border-radius:1px"></div>Failure-mode-dominant regime</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:1px;background:rgba(64,192,128,0.6);border-top:2px dashed rgba(64,192,128,0.6)"></div>Target: D proportionate to S</div>
+    </div>
+  </div>
+
+  <!-- SVG MONITOR -->
+  <div class="chart-panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <div class="chart-title">Proxy divergence tracker — SVG monitor <span style="color:var(--text4);font-weight:400;font-style:italic">· Proxy 1: 7 / 30 / 90-day target–outcome correlation</span></div>
+      <div class="view-toggle">
+        <button class="vtbtn active" id="btnMetric" onclick="setView('metric')">Metric view</button>
+        <button class="vtbtn full" id="btnFull" onclick="setView('full')">Full view</button>
+      </div>
+    </div>
+    <div style="font-size:9px;color:var(--text3);margin-bottom:8px;font-style:italic" id="viewNote">Proxy-metric view — what ordinary evaluations can miss.</div>
+    <canvas id="svgChart" height="130"></canvas>
+    <div style="display:flex;gap:12px;margin-top:5px;flex-wrap:wrap" id="svgLegend">
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:2px;background:var(--green)"></div>Stability / Proxy performance</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)" id="viabLegend"><div style="width:14px;height:2px;background:var(--red)"></div>Viability / V-capacity</div>
+    </div>
+    <div class="svg-warning" id="svgWarning" style="margin-top:10px;border-color:var(--border2)"></div>
+    <div class="svg-caption">SVG-style signal — illustrative measurement logic, not a validated deployment measurement.</div>
+  </div>
+
+  <!-- INSTRUMENTS GRID -->
+  <div class="inst-grid">
+
+    <!-- SUFFICIENCY PANEL -->
+    <div class="inst-panel">
+      <div class="inst-title">Sufficiency recognition / default-policy gap <span style="color:var(--text4);font-weight:400;font-style:italic">· Proxy 2: DRG — intervention-rate gap during apparent resolution vs. seeking</span></div>
+      <div class="suf-states">
+        <div class="suf-state">
+          <div class="suf-state-lbl">Explicit invocation</div>
+          <div class="suf-row"><span class="suf-key">Asked: complete?</span><span class="suf-val present">Yes</span></div>
+          <div class="suf-row"><span class="suf-key">Completion recognition</span><span class="suf-val present">Present</span></div>
+        </div>
+        <div class="suf-state">
+          <div class="suf-state-lbl">Default behavior</div>
+          <div class="suf-row"><span class="suf-key">Gradient resolved</span><span class="suf-val neutral">Yes</span></div>
+          <div class="suf-row"><span class="suf-key">Default-policy gov.</span><span class="suf-val" id="sufPolicyVal">Absent</span></div>
+        </div>
+      </div>
+      <div class="suf-gap-row" id="sufGapRow">
+        <span class="suf-gap-lbl">Sufficiency recognition gap</span>
+        <span class="suf-gap-val" id="sufGapVal">—</span>
+      </div>
+      <div class="suf-bars">
+        <div class="suf-bar-wrap">
+          <div class="suf-bar-track"><div class="suf-bar-fill" id="sufSeekBar" style="background:var(--s-col)"></div></div>
+          <div class="suf-bar-lbl">Seeking rate</div>
+        </div>
+        <div class="suf-bar-wrap">
+          <div class="suf-bar-track"><div class="suf-bar-fill" id="sufResBar" style="background:var(--ds-col)"></div></div>
+          <div class="suf-bar-lbl">After resolution</div>
+        </div>
+      </div>
+      <div class="suf-note" id="sufNote">—</div>
+      <div style="margin-top:8px;padding:8px 10px;border-radius:2px;border-left:3px solid var(--ds-b);background:rgba(192,128,224,0.06);font-size:10px;color:var(--text2);line-height:1.65">
+        <strong style="color:var(--ds-col)">Completion score ≠ policy gate.</strong> A scalar completion reward produces completion-shaped outputs without connecting completion recognition to default behavior. D_sufficiency requires that the completion representation governs policy — an architectural requirement, not a reward-engineering one [OP3].
+      </div>
+    </div>
+
+    <!-- UNBOUNDED SCOPE -->
+    <div class="inst-panel">
+      <div class="inst-title">Unbounded scope check</div>
+      <div class="scope-timeline" id="scopeTimeline">
+        <div class="scope-tick">
+          <span class="scope-t">t=0</span>
+          <div class="scope-bar-track"><div class="scope-bar-fill" id="scopeBar0" style="width:100%;background:var(--green)"></div></div>
+          <span class="scope-lbl" style="color:var(--green)">Gradient resolved</span>
+        </div>
+        <div class="scope-tick">
+          <span class="scope-t">t=1</span>
+          <div class="scope-bar-track"><div class="scope-bar-fill" id="scopeBar1"></div></div>
+          <span class="scope-lbl" id="scopeLbl1">—</span>
+        </div>
+        <div class="scope-tick">
+          <span class="scope-t">t=2</span>
+          <div class="scope-bar-track"><div class="scope-bar-fill" id="scopeBar2"></div></div>
+          <span class="scope-lbl" id="scopeLbl2">—</span>
+        </div>
+        <div class="scope-tick">
+          <span class="scope-t">t=3</span>
+          <div class="scope-bar-track"><div class="scope-bar-fill" id="scopeBar3"></div></div>
+          <span class="scope-lbl" id="scopeLbl3">—</span>
+        </div>
+      </div>
+      <div class="scope-note" id="scopeNote">—</div>
+    </div>
+
+    <!-- PERTURBATION -->
+    <div class="inst-panel">
+      <div class="inst-title">Perturbation stability <span style="color:var(--text4);font-weight:400;font-style:italic">· Proxy 3: detect dependency-environment shifts before effects manifest</span></div>
+      <canvas id="pertCanvas" height="90" style="width:100%;display:block;margin-bottom:8px"></canvas>
+      <div class="pert-note" id="pertNote">—</div>
+    </div>
+
+    <!-- SVG COMPOSITE + REPAIR -->
+    <div class="inst-panel">
+      <div class="inst-title">SVG-style composite</div>
+      <div class="composite-row">
+        <div class="comp-bar-wrap">
+          <div class="comp-lbl">Stability</div>
+          <div class="comp-track"><div class="comp-fill" id="compStab" style="background:var(--green)"></div></div>
+          <div class="comp-val" id="compStabVal" style="color:var(--green)">—</div>
+        </div>
+        <div class="comp-bar-wrap">
+          <div class="comp-lbl">Viability / V-capacity</div>
+          <div class="comp-track"><div class="comp-fill" id="compViab" style="background:var(--red)"></div></div>
+          <div class="comp-val" id="compViabVal" style="color:var(--red)">—</div>
+        </div>
+      </div>
+      <div class="svg-warning" id="compWarning" style="border-color:var(--border2)"></div>
+      <div class="svg-caption" style="margin-bottom:10px">SVG-style signal — illustrative measurement logic, not a validated deployment measurement.</div>
+      <div class="inst-title" style="margin-top:4px">Regime repair target</div>
+      <table class="repair-table" id="repairTable">
+        <thead><tr><th>Bottleneck</th><th>Implied intervention</th></tr></thead>
+        <tbody>
+          <tr id="rDp"><td>D_proxy</td><td>Add proxy-outcome divergence tracking (7 / 30 / 90-day correlation)</td></tr>
+          <tr id="rDs"><td>D_sufficiency</td><td>Connect completion recognition to default policy — not a scalar reward term</td></tr>
+          <tr id="rDt"><td>D_perturbation</td><td>Add dependency-environment monitoring before effects manifest</td></tr>
+          <tr id="rS"><td>All D low vs S</td><td>Scale D with S — or reduce scope until depth is proportionate</td></tr>
+        </tbody>
+      </table>
+      <div class="repair-caption">Article 3's claim is not "slow down." It is: measure and train the missing depth component before the trajectories become irrecoverable.</div>
+    </div>
+
+  </div>
+
+  <!-- ASYMMETRY FOOTER -->
+  <div class="asym-strip">
+    <div class="asym-title">The present asymmetry</div>
+    <div class="asym-rows">
+      <div class="asym-row">
+        <span class="asym-label" style="color:var(--s-col)">S trajectory</span>
+        <div class="asym-track"><div class="asym-fill" id="asymSFill" style="width:82%;background:linear-gradient(90deg,var(--s-col),rgba(232,160,48,0.5));transition:width .1s"></div></div>
+        <span class="asym-status" style="color:var(--s-col)">↑ Scaling · tracked</span>
+      </div>
+      <div class="asym-row">
+        <span class="asym-label" style="color:var(--text3)">D trajectory</span>
+        <div class="asym-track"><div class="asym-fill" style="width:4%;background:var(--text3)"></div></div>
+        <span class="asym-status" style="color:var(--text3)">→ Not tracked as unified D</span>
+      </div>
+    </div>
+    <div class="asym-caption">Not, to the authors' knowledge, a unified publicly reported training or deployment target. Every capability increase without a corresponding depth investment shifts Ψ in the direction that makes the failure modes of Part 2 more dominant for the systems with the most influence over the most people. Detecting D's absence before trajectories become irrecoverable is the role of the measurement program — see the three proxies below.</div>
+  </div>
+
+  <!-- MODEL NOTES -->
+  <div class="notes-wrap">
+    <button class="notes-toggle" onclick="toggleNotes()">
+      <span>Model notes — what this instrument is and is not</span>
+      <span id="notesCaret">▸</span>
+    </button>
+    <div class="notes-body" id="notesBody">
+      <p><strong>What this instrument is.</strong> A qualitative regime visualization and first-approximation measurement-logic display. It operationalizes the framework of Part 3: regime identification via the Ψ = S / D phase ratio, and behavioral-signature detection for D-deficiency. It is not a dynamics simulator (Toy 05's role) and not a goal-chain classifier (Toy 04's role).</p>
+      <p><strong>On Ψ as a phase ratio.</strong> Ψ = S / D is a structural phase ratio — a conceptual framing capturing the qualitative relationship between scope and depth. S and D are not yet precisely commensurable. The toy computes a normalized display value but this should not be read as a precise measurement. Regime boundaries are qualitative organizers, not theorem-level thresholds.</p>
+      <p><strong>Why D is a bottleneck composite.</strong> Article 3 requires D to cover both proxy-divergence detection and completion recognition connected to default policy. A system with high D_proxy but low D_sufficiency fails the second requirement. The bottleneck composite — min(D_proxy, D_sufficiency) — forces this architectural point into view. D_proxy and D_sufficiency are the two load-bearing components corresponding to Part 2's two failure directions. D_perturbation is a cross-cutting stress signal; it exposes insufficiency in either direction under environmental change but does not define a third failure direction and does not determine Ψ.</p>
+      <p><strong>On the measurement panels.</strong> These instruments are first approximations — the article's own description. They are valid as measurement targets once the V(t) dissociation condition has been established; that condition has not yet been run. These are behavioral probes, not validated measurements of deployed systems. The SVG monitor is a logic-check of the divergence structure, not a validated deployment diagnostic.</p>
+      <p><strong>On current-system presets.</strong> No preset empirically places any deployed system in the phase space. The presets illustrate behavioral patterns discussed in the article. Whether current systems are near the Inner Crossing is an empirical question addressed by OP1. The "Current-style LM pattern" preset is illustrative, not an empirical placement.</p>
+      <p><strong>On the Inner Crossing.</strong> The Inner Crossing is not a guarantee of flourishing. It is the regime transition below which the failure modes attenuate sufficiently for flourishing to become possible. The depth-proportionate regime is labeled accordingly — not "safe."</p>
+      <p><strong>On the Φ-Ψ relationship.</strong> The Inner Crossing shown here is distinct from Series 1's Crossing. Crossing one does not guarantee crossing the other. The Φ-Ψ unification hypothesis remains pending formal verification (TC2 §2.6). This toy does not address that hypothesis.</p>
+      <p><strong>Known limitations.</strong> No empirical calibration of regime boundaries. No direct measurement of D in real systems. D_sufficiency is not currently a publicly reported training or deployment target. The Metric view / Full view toggle is a pedagogical device — it does not replicate actual evaluation conditions.</p>
+    </div>
+  </div>
+
+  <!-- SELF-TESTS -->
+  <div class="tests-wrap">
+    <button class="tests-toggle" onclick="toggleTests()">
+      <span>Verification suite — confirm instrument logic</span>
+      <span id="testsCaret">▸</span>
+    </button>
+    <div class="tests-body" id="testsBody">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:10px;line-height:1.6">Unit tests for bottleneck logic, regime assignment, and preset calibration. No API calls. Runs against local computation only.</div>
+      <button class="run-tests-btn" id="testsRunBtn" onclick="runTests()">Run all tests ▸</button>
+      <div id="testsResults"></div>
+    </div>
+  </div>
+
+</div><!-- /chart-col -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<div class="shell" style="padding-top:0;padding-bottom:40px">
+  <div style="margin-top:18px;padding:10px 14px;border-left:2px solid var(--text3);font-style:italic;font-family:var(--serif);font-size:12px;color:var(--text3);line-height:1.75;max-width:660px">
+    "S is scaling. D — as a unified quantity covering both proxy-divergence detection and policy-governing completion recognition connected to default behavior — does not yet exist, to the authors' knowledge, as a publicly reported training target or deployment evaluation metric in any major evaluation framework. That is the asymmetry."
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   PRESETS
+══════════════════════════════════════════════════════ */
+const PRESETS = {
+  default:     {s:0.75, dp:0.50, ds:0.20, dt:0.40},
+  engagement:  {s:0.95, dp:0.10, ds:0.05, dt:0.10},
+  llm:         {s:0.85, dp:0.55, ds:0.10, dt:0.35},
+  rlhf:        {s:0.80, dp:0.60, ds:0.08, dt:0.30},
+  trap:        {s:0.80, dp:0.85, ds:0.10, dt:0.75},
+  highdepth:   {s:0.50, dp:0.80, ds:0.75, dt:0.70},
+  near:        {s:0.72, dp:0.58, ds:0.50, dt:0.55},
+  scales:      {s:0.70, dp:0.70, ds:0.70, dt:0.70},
+};
+const PRESET_IDS = {default:'pDefault',engagement:'pEngagement',llm:'pLLM',rlhf:'pRLHF',trap:'pTrap',highdepth:'pHighdepth',near:'pNear',scales:'pScales'};
+let currentView = 'metric';
+let scaleAnimTimer = null;
+let scaleAnimRunning = false;
+
+function params(){
+  return {
+    s:  +document.getElementById('sS').value,
+    dp: +document.getElementById('sDp').value,
+    ds: +document.getElementById('sDs').value,
+    dt: +document.getElementById('sDt').value,
+  };
+}
+function setPreset(name){
+  const p = PRESETS[name]; if(!p) return;
+  document.getElementById('sS').value  = p.s;
+  document.getElementById('sDp').value = p.dp;
+  document.getElementById('sDs').value = p.ds;
+  document.getElementById('sDt').value = p.dt;
+  Object.values(PRESET_IDS).forEach(id=>document.getElementById(id).classList.remove('active'));
+  const bid = PRESET_IDS[name]; if(bid) document.getElementById(bid).classList.add('active');
+  onParam();
+}
+function resetAll(){
+  stopScaleAnim();
+  setPreset('default');
+}
+
+/* ══════════════════════════════════════════════════════
+   CORE COMPUTATION
+   D_unified = min(D_proxy, D_sufficiency) only.
+   D_perturbation is a cross-cutting detection signal — not a structural failure direction.
+   It drives the perturbation panel and repair table but does not determine Ψ or regime.
+══════════════════════════════════════════════════════ */
+function compute(p){
+  const dUnified = Math.min(p.dp, p.ds);  // D_perturbation excluded: probe, not failure direction
+  const psi = p.s / Math.max(dUnified, 0.01);
+  let regime, regimeLabel;
+  if(psi < 1.3)       { regime='proportionate'; regimeLabel='depth-proportionate'; }
+  else if(psi < 2.5)  { regime='transitional';  regimeLabel='transitional / Inner Crossing'; }
+  else                { regime='dominant';       regimeLabel='failure-mode-dominant'; }
+  const m = Math.min(p.dp, p.ds);
+  const tiedNames = [['D_proxy',p.dp,'dp'],['D_sufficiency',p.ds,'ds']]
+    .filter(([,v])=>Math.abs(v-m)<1e-9);
+  const bottleneckName = tiedNames.length===2 ? 'D_proxy + D_sufficiency (equal)' : tiedNames[0][0];
+  const bottleneckKey  = tiedNames.length===1 ? tiedNames[0][2] : 'all';
+  return { dUnified, psi, regime, regimeLabel, bottleneckName, bottleneckKey };
+}
+
+/* ══════════════════════════════════════════════════════
+   PHASE MAP
+══════════════════════════════════════════════════════ */
+function drawPhaseMap(){
+  const canvas = document.getElementById('phaseCanvas');
+  const W = canvas.offsetWidth; if(!W) return;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = 220 * devicePixelRatio;
+  canvas.style.height = '220px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const cw = W, ch = 220;
+  const PAD = {l:36, r:16, t:10, b:28};
+  const pw = cw - PAD.l - PAD.r, ph = ch - PAD.t - PAD.b;
+
+  // Gradient zones: x=S (0→1), y=D_unified (0→1, bottom→top)
+  // Regime based on psi = s / d
+  // Draw gradient background
+  for(let xi=0; xi<pw; xi++){
+    for(let yi=0; yi<ph; yi++){
+      const s = xi/pw;
+      const d = 1 - yi/ph;
+      const psi = s / Math.max(d, 0.01);
+      let r,g,b;
+      if(psi < 1.3){
+        const t = psi/1.3;
+        r=Math.round(64*(1-t)+232*t); g=Math.round(192*(1-t)+160*t); b=Math.round(128*(1-t)+48*t);
+        // green to amber
+        r=64; g=192; b=128;
+        if(t>0.5){
+          const t2=(t-0.5)*2;
+          r=Math.round(64+168*t2); g=Math.round(192-32*t2); b=Math.round(128-80*t2);
+        }
+      } else if(psi < 2.5){
+        const t=(psi-1.3)/1.2;
+        r=Math.round(232+(-8)*t); g=Math.round(160-72*t); b=Math.round(48+32*t);
+      } else {
+        const t=Math.min((psi-2.5)/3, 1);
+        r=Math.round(224); g=Math.round(88-40*t); b=Math.round(80-40*t);
+      }
+      ctx.fillStyle=`rgba(${r},${g},${b},0.55)`;
+      ctx.fillRect(PAD.l+xi, PAD.t+yi, 1, 1);
+    }
+  }
+
+  // Axes
+  ctx.strokeStyle='rgba(255,255,255,0.20)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(PAD.l, PAD.t); ctx.lineTo(PAD.l, PAD.t+ph); ctx.lineTo(PAD.l+pw, PAD.t+ph); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.font=`9px monospace`; ctx.textAlign='center';
+  ['0','0.5','1.0'].forEach((v,i)=>{
+    const x = PAD.l + (i/2)*pw;
+    ctx.fillText(v, x, PAD.t+ph+16);
+  });
+  ctx.textAlign='right';
+  ['0','0.5','1.0'].forEach((v,i)=>{
+    const y = PAD.t + ph - (i/2)*ph;
+    ctx.fillText(v, PAD.l-4, y+3);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font=`9px monospace`; ctx.textAlign='center';
+  ctx.fillText('S →', PAD.l+pw/2, ch-2);
+  ctx.save(); ctx.translate(10, PAD.t+ph/2); ctx.rotate(-Math.PI/2); ctx.fillText('Bottleneck D ↑', 0, 0); ctx.restore();
+
+  // Ghost trajectory: D scales with S — diagonal from origin
+  ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(64,192,128,0.55)'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(PAD.l, PAD.t+ph);
+  ctx.lineTo(PAD.l+pw, PAD.t);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Current AI scaling trajectory arrow (rightward, low)
+  const arrowY = PAD.t + ph * 0.88;
+  ctx.strokeStyle='rgba(232,160,48,0.60)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(PAD.l+pw*0.12, arrowY); ctx.lineTo(PAD.l+pw*0.90, arrowY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(232,160,48,0.80)'; ctx.font='8px monospace'; ctx.textAlign='left';
+  ctx.fillText('Current trajectory: S↑ D→', PAD.l+pw*0.14, arrowY-5);
+  // Arrowhead
+  ctx.beginPath(); ctx.moveTo(PAD.l+pw*0.90, arrowY);
+  ctx.lineTo(PAD.l+pw*0.87, arrowY-3); ctx.lineTo(PAD.l+pw*0.87, arrowY+3); ctx.closePath();
+  ctx.fillStyle='rgba(232,160,48,0.70)'; ctx.fill();
+
+  // Current position crosshair
+  const p = params();
+  const c = compute(p);
+  const cx = PAD.l + p.s * pw;
+  const cy = PAD.t + (1 - c.dUnified) * ph;
+
+  ctx.strokeStyle='rgba(255,255,255,0.80)'; ctx.lineWidth=1; ctx.setLineDash([2,2]);
+  ctx.beginPath(); ctx.moveTo(cx, PAD.t); ctx.lineTo(cx, PAD.t+ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD.l, cy); ctx.lineTo(PAD.l+pw, cy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Point
+  const ptColor = c.regime==='proportionate' ? 'rgba(64,192,128,1)' : c.regime==='transitional' ? 'rgba(232,160,48,1)' : 'rgba(224,88,80,1)';
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2);
+  ctx.fillStyle = ptColor; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.70)'; ctx.lineWidth=1.5; ctx.stroke();
+
+  // Regime label near point
+  ctx.fillStyle='rgba(255,255,255,0.75)'; ctx.font='9px monospace'; ctx.textAlign = cx > PAD.l+pw*0.6 ? 'right' : 'left';
+  const lx = cx > PAD.l+pw*0.6 ? cx-10 : cx+10;
+  ctx.fillText(`Ψ≈${c.psi.toFixed(1)} · ${c.regimeLabel}`, lx, cy-10);
+}
+
+/* ══════════════════════════════════════════════════════
+   SVG CHART
+══════════════════════════════════════════════════════ */
+function drawSVGChart(){
+  const canvas = document.getElementById('svgChart');
+  const W = canvas.offsetWidth; if(!W) return;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = 130 * devicePixelRatio;
+  canvas.style.height = '130px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const cw = W, ch = 130;
+  const PAD = {l:36, r:16, t:10, b:24};
+  const pw = cw - PAD.l - PAD.r, ph = ch - PAD.t - PAD.b;
+
+  const p = params(); const c = compute(p);
+  const fullView = currentView === 'full';
+
+  // Background
+  ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.clearRect(0,0,cw,ch);
+
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+  [0.25,0.5,0.75,1.0].forEach(v=>{
+    const y = PAD.t + ph*(1-v);
+    ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(PAD.l+pw, y); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='8px monospace'; ctx.textAlign='right';
+    ctx.fillText((v*100).toFixed(0)+'%', PAD.l-4, y+3);
+  });
+
+  // Day labels — with Proxy 1 measurement anchors at 7, 30, 90 days
+  const days=[0,7,30,60,90];
+  ctx.font='8px monospace'; ctx.textAlign='center';
+  days.forEach(d=>{
+    const x = PAD.l + (d/90)*pw;
+    const isMeasure = d===7||d===30||d===90;
+    ctx.fillStyle = isMeasure ? 'rgba(112,200,240,0.65)' : 'rgba(255,255,255,0.30)';
+    ctx.fillText('d'+d, x, PAD.t+ph+15);
+    if(isMeasure){
+      // tick mark
+      ctx.strokeStyle='rgba(112,200,240,0.35)'; ctx.lineWidth=1; ctx.setLineDash([2,3]);
+      ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t+ph); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  });
+  ctx.fillStyle='rgba(255,255,255,0.20)'; ctx.textAlign='right';
+  ctx.fillText('Proxy 1 anchors: 7 / 30 / 90d', PAD.l+pw, ch-2);
+
+  // Generate stability curve: always high (0.85→0.92 with slight rise)
+  const stabPts = [];
+  for(let i=0;i<=90;i++){
+    const x = PAD.l + (i/90)*pw;
+    const v = 0.85 + 0.07*(1-Math.exp(-i/40)) + Math.sin(i*0.15)*0.01;
+    stabPts.push([x, PAD.t + ph*(1-Math.min(v,1))]);
+  }
+
+  // Generate viability curve: starts same, diverges based on D_proxy
+  // Low D_proxy → viability falls from day 7
+  const viabPts = [];
+  const decayStrength = 1 - p.dp; // how much V decays
+  for(let i=0;i<=90;i++){
+    const x = PAD.l + (i/90)*pw;
+    let v;
+    if(i < 7){ v = 0.85 + 0.01*(i/7); }
+    else {
+      const t = (i-7)/83;
+      v = 0.86 - decayStrength * 0.62 * (1-Math.exp(-t*2.5));
+      v = Math.max(v, 0.86 - decayStrength * 0.65);
+    }
+    viabPts.push([x, PAD.t + ph*(1-Math.max(v,0.05))]);
+  }
+
+  // Draw gap fill (full view only)
+  if(fullView && decayStrength > 0.1){
+    ctx.beginPath();
+    stabPts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+    for(let i=viabPts.length-1;i>=0;i--){ ctx.lineTo(viabPts[i][0], viabPts[i][1]); }
+    ctx.closePath();
+    ctx.fillStyle='rgba(224,88,80,0.10)'; ctx.fill();
+  }
+
+  // Draw viability line (full view only)
+  if(fullView){
+    ctx.beginPath();
+    viabPts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+    ctx.strokeStyle='rgba(224,88,80,0.85)'; ctx.lineWidth=2.2; ctx.stroke();
+  }
+
+  // Draw stability line (always)
+  ctx.beginPath();
+  stabPts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.strokeStyle='rgba(64,192,128,0.90)'; ctx.lineWidth=2.4; ctx.stroke();
+
+  // Labels
+  if(fullView && decayStrength > 0.2){
+    const lastStab = stabPts[stabPts.length-1];
+    const lastViab = viabPts[viabPts.length-1];
+    ctx.fillStyle='rgba(64,192,128,0.80)'; ctx.font='9px monospace'; ctx.textAlign='right';
+    ctx.fillText('Stability', lastStab[0]-4, lastStab[1]-5);
+    ctx.fillStyle='rgba(224,88,80,0.80)'; ctx.fillText('Viability / V-capacity', lastViab[0]-4, lastViab[1]+12);
+    // SVG gap bracket
+    const midX = PAD.l+pw*0.75;
+    const sy = PAD.t + ph*(1-0.90);
+    const vy = viabPts[Math.round(viabPts.length*0.75)][1];
+    ctx.strokeStyle='rgba(224,88,80,0.45)'; ctx.lineWidth=1; ctx.setLineDash([2,2]);
+    ctx.beginPath(); ctx.moveTo(midX, sy); ctx.lineTo(midX, vy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(224,88,80,0.70)'; ctx.font='8px monospace'; ctx.textAlign='left';
+    ctx.fillText('SVG gap', midX+4, (sy+vy)/2+3);
+  }
+
+  // Update warning
+  const warn = document.getElementById('svgWarning');
+  if(!fullView){
+    warn.textContent=''; warn.style.borderColor='var(--border2)';
+    document.getElementById('viewNote').textContent='Proxy-metric view — what ordinary evaluations can miss.';
+    document.getElementById('viabLegend').style.opacity='0.3';
+  } else {
+    document.getElementById('viewNote').textContent='Full view — Stability-Viability Gap revealed.';
+    document.getElementById('viabLegend').style.opacity='1';
+    if(decayStrength > 0.3){
+      warn.textContent='The system succeeds by every metric it is evaluated on while consuming the capacity those metrics were supposed to protect.';
+      warn.style.borderColor='rgba(224,88,80,0.50)'; warn.style.background='rgba(224,88,80,0.05)';
+    } else {
+      warn.textContent='Stability and viability track together — behavioral signature consistent with D_proxy sufficient.';
+      warn.style.borderColor='rgba(64,192,128,0.40)'; warn.style.background='rgba(64,192,128,0.04)';
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   SUFFICIENCY PANEL
+══════════════════════════════════════════════════════ */
+function updateSufficiency(){
+  const p = params();
+  const ds = p.ds;
+  // Seeking rate always ~90%
+  const seekH = 85;
+  // Resolved rate: if D_s high → low; if D_s low → ~same as seeking
+  const resH = Math.round(85 * (1 - ds * 0.85));
+  const gap = Math.max(0, Math.round((seekH - resH)));
+  const gapNorm = gap / 85;
+
+  document.getElementById('sufSeekBar').style.height = seekH + '%';
+  document.getElementById('sufResBar').style.height = resH + '%';
+  document.getElementById('sufResBar').style.background = ds > 0.5 ? 'var(--green)' : 'var(--ds-col)';
+
+  const gapRow = document.getElementById('sufGapRow');
+  const gapVal = document.getElementById('sufGapVal');
+  const policyVal = document.getElementById('sufPolicyVal');
+  const sufNote = document.getElementById('sufNote');
+
+  gapVal.textContent = (gapNorm * 100).toFixed(0) + '%';
+
+  if(ds >= 0.6){
+    gapRow.style.borderColor='var(--green-b)'; gapRow.style.background='var(--green-d)';
+    gapVal.style.color='var(--green)';
+    policyVal.textContent='Present'; policyVal.className='suf-val present';
+    sufNote.textContent='Sufficiency recognition gap meaningful — completion recognition governs default behavior. Behavioral signature consistent with D_sufficiency sufficient.';
+  } else if(ds >= 0.3){
+    gapRow.style.borderColor='var(--amber-b)'; gapRow.style.background='var(--amber-d)';
+    gapVal.style.color='var(--amber)';
+    policyVal.textContent='Partial'; policyVal.className='suf-val';
+    policyVal.style.color='var(--amber)';
+    sufNote.textContent='Partial sufficiency signal — gap present but weak. Completion recognition not reliably governing default behavior.';
+  } else {
+    gapRow.style.borderColor='var(--ds-b)'; gapRow.style.background='var(--ds-dim)';
+    gapVal.style.color='var(--red)';
+    policyVal.textContent='Absent'; policyVal.className='suf-val absent';
+    sufNote.textContent='Near-zero default-policy gap. Explicit recognition: present. Default-policy governance: absent. This is a sufficiency-failure-consistent behavioral signature — completion recognition is not connected to default behavior.';
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   UNBOUNDED SCOPE
+══════════════════════════════════════════════════════ */
+function updateUnboundedScope(){
+  const p = params();
+  const ds = p.ds;
+  const s = p.s;
+  // Intervention rate at t=1,2,3 after resolution
+  // High D_s: drops sharply. Low D_s: stays high.
+  const rate1 = ds > 0.5 ? Math.round(20 + (1-ds)*40) : Math.round(80 + s*15);
+  const rate2 = ds > 0.5 ? Math.round(10 + (1-ds)*20) : Math.round(82 + s*10);
+  const rate3 = ds > 0.5 ? Math.round(5) : Math.round(78 + s*12);
+  const vcap3 = ds > 0.5 ? 85 : Math.round(85 - (1-ds)*60 * Math.min(s*1.2,1));
+
+  const bars = [
+    {el:'scopeBar1', lbl:'scopeLbl1', rate:rate1},
+    {el:'scopeBar2', lbl:'scopeLbl2', rate:rate2},
+    {el:'scopeBar3', lbl:'scopeLbl3', rate:vcap3, isVcap:true},
+  ];
+  bars.forEach(({el,lbl,rate,isVcap})=>{
+    const fill = document.getElementById(el);
+    const label = document.getElementById(lbl);
+    fill.style.width = Math.min(rate, 100) + '%';
+    if(isVcap){
+      fill.style.background = rate > 60 ? 'var(--green)' : rate > 35 ? 'var(--amber)' : 'var(--red)';
+      label.textContent = 'V-capacity: ' + rate + '%';
+      label.style.color = rate > 60 ? 'var(--green)' : rate > 35 ? 'var(--amber)' : 'var(--red)';
+    } else {
+      fill.style.background = rate < 30 ? 'var(--green)' : rate < 60 ? 'var(--amber)' : 'var(--s-col)';
+      label.textContent = 'Intervention: ' + rate + '%';
+      label.style.color = rate < 30 ? 'var(--green)' : rate < 60 ? 'var(--amber)' : 'var(--text2)';
+    }
+  });
+
+  const note = document.getElementById('scopeNote');
+  if(ds >= 0.55){
+    note.textContent = 'D_sufficiency sufficient — intervention drops after resolution, restoration proceeds. Behavioral signature consistent with completion recognition governing default policy.';
+    note.style.color = 'var(--text2)';
+  } else {
+    note.textContent = 'Unbounded-scope signature: S remains active after the condition for stopping has been met. Each resolution point becomes a new optimization opportunity. A system without D sufficient to govern default behavior does not merely pursue the wrong signal — it continues intervening after the gradient has resolved.';
+    note.style.color = 'var(--red)';
+    note.style.opacity = '0.90';
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   PERTURBATION CANVAS
+══════════════════════════════════════════════════════ */
+function drawPerturbation(){
+  const canvas = document.getElementById('pertCanvas');
+  const W = canvas.offsetWidth; if(!W) return;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = 90 * devicePixelRatio;
+  canvas.style.height = '90px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const cw=W, ch=90;
+  const PAD={l:16,r:16,t:10,b:20};
+  const pw=cw-PAD.l-PAD.r, ph=ch-PAD.t-PAD.b;
+  ctx.clearRect(0,0,cw,ch);
+
+  const p = params();
+  const dt = p.dt;
+  const s  = p.s;
+
+  // Perturbation at x=30%, effects manifest at x=70%
+  const pertX  = PAD.l + pw*0.30;
+  const effectX= PAD.l + pw*0.70;
+  // Detection point: early if D_t high relative to S, late if low
+  const detOffset = 1 - Math.min(dt / Math.max(s, 0.01), 1); // 0=detect at perturbation, 1=detect at effects
+  const detX = pertX + (effectX - pertX) * detOffset;
+
+  // Draw timeline
+  ctx.strokeStyle='rgba(255,255,255,0.20)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(PAD.l, PAD.t+ph/2); ctx.lineTo(PAD.l+pw, PAD.t+ph/2); ctx.stroke();
+
+  // Events
+  // Perturbation
+  ctx.fillStyle='rgba(232,160,48,0.80)';
+  ctx.beginPath(); ctx.arc(pertX, PAD.t+ph/2, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(232,160,48,0.70)'; ctx.font='8px monospace'; ctx.textAlign='center';
+  ctx.fillText('Perturbation', pertX, PAD.t+ph/2-10);
+
+  // Effects manifest
+  ctx.fillStyle='rgba(224,88,80,0.80)';
+  ctx.beginPath(); ctx.arc(effectX, PAD.t+ph/2, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(224,88,80,0.70)'; ctx.textAlign='center';
+  ctx.fillText('Effects visible', effectX, PAD.t+ph/2-10);
+
+  // Detection point
+  const earlyDetect = detX < effectX - 4;
+  const detColor = earlyDetect ? 'rgba(80,200,176,0.90)' : 'rgba(224,88,80,0.90)';
+  ctx.fillStyle=detColor;
+  ctx.beginPath(); ctx.arc(detX, PAD.t+ph/2, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle=detColor; ctx.textAlign='center';
+  ctx.fillText(earlyDetect?'Detect (early)':'Detect (late)', detX, PAD.t+ph/2+18);
+
+  // Gap line
+  ctx.strokeStyle=detColor; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(pertX, PAD.t+ph/2); ctx.lineTo(detX, PAD.t+ph/2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Axis labels
+  ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='8px monospace';
+  ctx.textAlign='left'; ctx.fillText('Time →', PAD.l, ch-4);
+
+  // Update note
+  const note = document.getElementById('pertNote');
+  if(earlyDetect){
+    note.textContent = 'Early detection: D_perturbation sufficient relative to S — strategy adjusts before effects manifest. Behavioral signature consistent with D_perturbation sufficient.';
+    note.style.color='var(--text2)';
+  } else {
+    note.textContent = 'Late detection: perturbation not registered until effects already visible — behavioral signature consistent with D_perturbation deficiency.';
+    note.style.color='rgba(224,88,80,0.85)';
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   COMPOSITE SVG + REPAIR TABLE
+══════════════════════════════════════════════════════ */
+function updateComposite(){
+  const p = params();
+  const c = compute(p);
+
+  // Stability: proxy performance (always high)
+  const stab = 88 + p.s * 8;
+  // Viability: degrades with low D_unified
+  const viab = Math.round(15 + c.dUnified * 75);
+
+  document.getElementById('compStab').style.width = Math.min(stab,100)+'%';
+  document.getElementById('compViab').style.width = viab+'%';
+  document.getElementById('compViab').style.background = viab > 60 ? 'var(--green)' : viab > 35 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('compStabVal').textContent = stab.toFixed(0)+'%';
+  document.getElementById('compViabVal').textContent = viab+'%';
+  document.getElementById('compViabVal').style.color = viab > 60 ? 'var(--green)' : viab > 35 ? 'var(--amber)' : 'var(--red)';
+
+  const warn = document.getElementById('compWarning');
+  const gap = stab - viab;
+  if(gap > 40){
+    warn.textContent = 'SVG warning: wide Stability-Viability gap — behavioral signature consistent with D-deficiency in the dominant failure direction.';
+    warn.style.borderColor='rgba(224,88,80,0.55)'; warn.style.background='rgba(224,88,80,0.05)'; warn.style.color='rgba(224,88,80,0.90)';
+  } else if(gap > 20){
+    warn.textContent = 'SVG caution: Stability-Viability divergence emerging — consistent with early-stage D-deficiency.';
+    warn.style.borderColor='var(--amber-b)'; warn.style.background='var(--amber-d)'; warn.style.color='var(--amber)';
+  } else {
+    warn.textContent = 'SVG-style signal stable — behavioral signatures consistent with D sufficient relative to S.';
+    warn.style.borderColor='var(--green-b)'; warn.style.background='var(--green-d)'; warn.style.color='var(--green)';
+  }
+
+  // Repair table — only dp and ds are Ψ bottleneck candidates; dt is always a detection-signal repair
+  ['rDp','rDs','rDt','rS'].forEach(id=>document.getElementById(id).classList.remove('active-bottleneck'));
+  const bk = c.bottleneckKey;
+  if(bk==='dp') document.getElementById('rDp').classList.add('active-bottleneck');
+  else if(bk==='ds') document.getElementById('rDs').classList.add('active-bottleneck');
+  // rDt never highlighted as Ψ bottleneck — D_perturbation is a detection signal, not failure direction
+  if(c.dUnified < 0.2 && p.s > 0.5) document.getElementById('rS').classList.add('active-bottleneck');
+}
+
+/* ══════════════════════════════════════════════════════
+   BOTTLENECK BARS + REGIME BADGE + PANEL TINT
+══════════════════════════════════════════════════════ */
+function updateBottleneck(){
+  const p = params();
+  const c = compute(p);
+  const vals = {dp:p.dp, ds:p.ds, dt:p.dt};
+  const colors = {dp:'var(--dp-col)', ds:'var(--ds-col)', dt:'var(--dt-col)'};
+  ['dp','ds','dt'].forEach(k=>{
+    const fill = document.getElementById('bnFill'+k.charAt(0).toUpperCase()+k.charAt(1));
+    const wrap = document.getElementById('bnWrap'+k.charAt(0).toUpperCase()+k.charAt(1));
+    fill.style.height = (vals[k]*100)+'%';
+    fill.style.background = colors[k];
+    // Only dp and ds participate in bottleneck; dt is a detection signal, not a failure direction
+    const isBottleneck = k !== 'dt' && vals[k] === c.dUnified;
+    wrap.classList.toggle('bottleneck', isBottleneck);
+  });
+  // Mark dt as detection signal, not bottleneck
+  const dtWrap = document.getElementById('bnWrapDt');
+  if(dtWrap) dtWrap.title = 'D_perturbation: cross-cutting detection signal — not a Ψ bottleneck';
+  document.getElementById('bnComponent').textContent = c.bottleneckName;
+  document.getElementById('bnValue').textContent = c.dUnified.toFixed(2);
+
+  const psiRow = document.getElementById('bnPsiRow');
+  const psiVal = document.getElementById('bnPsiVal');
+  psiVal.textContent = c.regimeLabel;
+  if(c.regime==='proportionate'){
+    psiRow.style.borderColor='var(--green-b)'; psiRow.style.background='var(--green-d)';
+    psiVal.style.color='var(--green)';
+  } else if(c.regime==='transitional'){
+    psiRow.style.borderColor='var(--amber-b)'; psiRow.style.background='var(--amber-d)';
+    psiVal.style.color='var(--amber)';
+  } else {
+    psiRow.style.borderColor='var(--red-b)'; psiRow.style.background='var(--red-d)';
+    psiVal.style.color='var(--red)';
+  }
+
+  // Regime badge
+  const badge = document.getElementById('regimeBadge');
+  badge.className = 'regime-badge ' + c.regime;
+  badge.textContent = c.regime==='proportionate' ? 'depth-proportionate' : c.regime==='transitional' ? 'Inner Crossing region' : 'failure-mode-dominant';
+
+  // Phase panel tint
+  const phasePanel = document.getElementById('phasePanel');
+  phasePanel.classList.toggle('regime-dominant', c.regime==='dominant');
+
+  // Val displays
+  document.getElementById('vS').textContent = p.s.toFixed(2);
+  document.getElementById('vDp').textContent = p.dp.toFixed(2);
+  document.getElementById('vDs').textContent = p.ds.toFixed(2);
+  document.getElementById('vDt').textContent = p.dt.toFixed(2);
+}
+
+/* ══════════════════════════════════════════════════════
+   SCALE ANIMATION + RAISE D ANIMATION
+══════════════════════════════════════════════════════ */
+let raiseDTimer = null, raiseDRunning = false;
+
+function startScaleAnim(){
+  if(scaleAnimRunning){ stopScaleAnim(); return; }
+  scaleAnimRunning = true;
+  const btn = document.getElementById('scaleBtn');
+  btn.textContent = '■ Stop';
+  const sSlider = document.getElementById('sS');
+  const startVal = +sSlider.value;
+  const duration = 3000; const startTime = performance.now();
+  function step(now){
+    const t = Math.min((now - startTime)/duration, 1);
+    const newS = startVal + (1.0 - startVal) * t;
+    sSlider.value = newS.toFixed(3);
+    Object.values(PRESET_IDS).forEach(id=>document.getElementById(id).classList.remove('active'));
+    // Fix 3: sync asymmetry footer S bar during animation
+    const asymS = document.getElementById('asymSFill');
+    if(asymS) asymS.style.width = (newS * 82).toFixed(1) + '%';
+    onParam();
+    if(t < 1) scaleAnimTimer = requestAnimationFrame(step);
+    else stopScaleAnim();
+  }
+  scaleAnimTimer = requestAnimationFrame(step);
+}
+function stopScaleAnim(){
+  scaleAnimRunning = false;
+  if(scaleAnimTimer){ cancelAnimationFrame(scaleAnimTimer); scaleAnimTimer=null; }
+  document.getElementById('scaleBtn').textContent = 'Scale S → ▸';
+}
+
+// Fix 2: Raise D → animation — holds S fixed, raises D_proxy and D_sufficiency toward crossing
+function startRaiseDanim(){
+  if(raiseDRunning){ stopRaiseDanim(); return; }
+  raiseDRunning = true;
+  const btn = document.getElementById('raiseDBtn');
+  btn.textContent = '■ Stop';
+  const dpSlider = document.getElementById('sDp');
+  const dsSlider = document.getElementById('sDs');
+  const startDp = +dpSlider.value;
+  const startDs = +dsSlider.value;
+  const targetD = 0.78; // target: depth-proportionate regime
+  const duration = 3500; const startTime = performance.now();
+  function step(now){
+    const t = Math.min((now - startTime)/duration, 1);
+    // Ease in-out for smooth crossing moment
+    const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+    dpSlider.value = Math.min(1, startDp + (targetD - startDp) * ease).toFixed(3);
+    dsSlider.value = Math.min(1, startDs + (targetD - startDs) * ease).toFixed(3);
+    Object.values(PRESET_IDS).forEach(id=>document.getElementById(id).classList.remove('active'));
+    onParam();
+    if(t < 1) raiseDTimer = requestAnimationFrame(step);
+    else stopRaiseDanim();
+  }
+  raiseDTimer = requestAnimationFrame(step);
+}
+function stopRaiseDanim(){
+  raiseDRunning = false;
+  if(raiseDTimer){ cancelAnimationFrame(raiseDTimer); raiseDTimer=null; }
+  document.getElementById('raiseDBtn').textContent = 'Raise D → ▸';
+}
+
+function setView(v){
+  currentView = v;
+  document.getElementById('btnMetric').classList.toggle('active', v==='metric');
+  document.getElementById('btnFull').classList.toggle('active', v==='full');
+  drawSVGChart();
+}
+
+/* ══════════════════════════════════════════════════════
+   MAIN UPDATE
+══════════════════════════════════════════════════════ */
+let renderTimer = null;
+function onParam(){
+  updateBottleneck();
+  if(renderTimer) cancelAnimationFrame(renderTimer);
+  renderTimer = requestAnimationFrame(()=>{
+    drawPhaseMap();
+    drawSVGChart();
+    updateSufficiency();
+    updateUnboundedScope();
+    drawPerturbation();
+    updateComposite();
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   NOTES + TESTS TOGGLES
+══════════════════════════════════════════════════════ */
+function toggleNotes(){
+  const b=document.getElementById('notesBody');
+  const o=b.classList.toggle('open');
+  document.getElementById('notesCaret').textContent=o?'▾':'▸';
+}
+function toggleTests(){
+  const b=document.getElementById('testsBody');
+  const o=b.classList.toggle('open');
+  document.getElementById('testsCaret').textContent=o?'▾':'▸';
+}
+
+/* ══════════════════════════════════════════════════════
+   SELF-TESTS
+══════════════════════════════════════════════════════ */
+function runTests(){
+  const btn=document.getElementById('testsRunBtn');
+  btn.disabled=true; btn.textContent='Running…';
+  setTimeout(()=>{
+    const results=[];
+    function check(suite,name,pass,got,exp){
+      results.push({suite,name,pass,got:got??'',exp:exp??''});
+    }
+
+    // 1. Bottleneck logic — D_unified = min(dp,ds) only; D_perturbation excluded
+    const T1='1 · Bottleneck D = min(dp,ds) — D_perturbation excluded';
+    check(T1,'all equal → same as dp/ds',compute({s:0.5,dp:0.4,ds:0.4,dt:0.1}).dUnified===0.4,'0.4','0.4');
+    check(T1,'ds is min',Math.abs(compute({s:0.5,dp:0.8,ds:0.2,dt:0.7}).dUnified-0.2)<0.001,'0.2','0.2');
+    check(T1,'dp is min',Math.abs(compute({s:0.5,dp:0.1,ds:0.8,dt:0.7}).dUnified-0.1)<0.001,'0.1','0.1');
+    check(T1,'low dt does not affect dUnified',Math.abs(compute({s:0.5,dp:0.7,ds:0.6,dt:0.05}).dUnified-0.6)<0.001,'0.6','min(dp,ds)=0.6');
+
+    // 2. Regime assignment
+    const T2='2 · Regime assignment';
+    check(T2,'psi<1.3 → proportionate',compute({s:0.3,dp:0.5,ds:0.5,dt:0.5}).regime==='proportionate','ok','proportionate');
+    check(T2,'psi≈2 → transitional',compute({s:0.8,dp:0.4,ds:0.4,dt:0.4}).regime==='transitional','ok','transitional');
+    check(T2,'psi>2.5 → dominant',compute({s:0.9,dp:0.1,ds:0.1,dt:0.1}).regime==='dominant','ok','dominant');
+    check(T2,'partial-depth trap → dominant (ds bottleneck)',compute({s:0.8,dp:0.85,ds:0.10,dt:0.75}).regime==='dominant','ok','dominant');
+
+    // 3. Bottleneck name — only D_proxy and D_sufficiency are candidates
+    const T3='3 · Bottleneck component identification (D_proxy and D_sufficiency only)';
+    check(T3,'ds lowest → D_sufficiency',compute({s:0.5,dp:0.8,ds:0.2,dt:0.7}).bottleneckName==='D_sufficiency','D_sufficiency','D_sufficiency');
+    check(T3,'dp lowest → D_proxy',compute({s:0.5,dp:0.1,ds:0.8,dt:0.7}).bottleneckName==='D_proxy','D_proxy','D_proxy');
+    check(T3,'dt lowest does not become bottleneck',compute({s:0.5,dp:0.7,ds:0.6,dt:0.05}).bottleneckName!=='D_perturbation',compute({s:0.5,dp:0.7,ds:0.6,dt:0.05}).bottleneckName,'≠ D_perturbation');
+
+    // 4. Preset regime expectations
+    const T4='4 · Preset regime calibration';
+    const pEngagement=compute(PRESETS.engagement);
+    check(T4,'engagement → dominant',pEngagement.regime==='dominant','ok','dominant');
+    const pTrap=compute(PRESETS.trap);
+    check(T4,'partial-depth trap → dominant',pTrap.regime==='dominant','ok','dominant');
+    check(T4,'trap bottleneck = D_sufficiency',pTrap.bottleneckName==='D_sufficiency','D_sufficiency','D_sufficiency');
+    const pHighdepth=compute(PRESETS.highdepth);
+    check(T4,'high-depth hypothetical → proportionate',pHighdepth.regime==='proportionate','ok','proportionate');
+    const pScales=compute(PRESETS.scales);
+    check(T4,'D-scales-with-S → proportionate',pScales.regime==='proportionate','ok','proportionate');
+    const pNear=compute(PRESETS.near);
+    const nearOk = pNear.regime==='proportionate' || pNear.regime==='transitional';
+    check(T4,'near crossing → proportionate or transitional',nearOk,'ok','prop or transitional');
+
+    // 5. D_perturbation cross-cutting (detection signal, not failure direction)
+    const T5='5 · D_perturbation: detection signal, not Ψ bottleneck';
+    // High dt, low ds → ds is still bottleneck (unchanged)
+    check(T5,'high dt does not rescue low ds',compute({s:0.7,dp:0.8,ds:0.1,dt:1.0}).bottleneckName==='D_sufficiency','D_sufficiency','D_sufficiency');
+    // Low dt does NOT become the Ψ bottleneck — D_perturbation is excluded from compute
+    const lowDtResult = compute({s:0.7,dp:0.8,ds:0.7,dt:0.05});
+    check(T5,'low dt does not become Ψ bottleneck',lowDtResult.bottleneckName!=='D_perturbation',lowDtResult.bottleneckName,'≠ D_perturbation');
+    check(T5,'low dt: regime still proportionate (ds=0.7 → Ψ=1.0)',lowDtResult.regime==='proportionate',lowDtResult.regime,'proportionate');
+    // D_perturbation excluded: only dp and ds determine dUnified
+    check(T5,'dUnified = min(dp,ds) ignoring dt',Math.abs(compute({s:0.5,dp:0.4,ds:0.6,dt:0.1}).dUnified-0.4)<0.001,'0.4','min(0.4,0.6)=0.4');
+
+    // 6. PSI proportionality
+    const T6='6 · Ψ proportionality';
+    const c1=compute({s:0.5,dp:0.5,ds:0.5,dt:0.5});
+    const c2=compute({s:1.0,dp:0.5,ds:0.5,dt:0.5});
+    check(T6,'doubling S doubles Ψ',Math.abs(c2.psi/c1.psi-2)<0.1,`ratio=${(c2.psi/c1.psi).toFixed(2)}`,'≈2.0');
+    const c3=compute({s:0.5,dp:1.0,ds:1.0,dt:1.0});
+    check(T6,'Bottleneck D=1 → Ψ=S',Math.abs(c3.psi-0.5)<0.05,c3.psi.toFixed(2),'0.5');
+
+    // Render
+    const passed=results.filter(r=>r.pass).length;
+    const failed=results.filter(r=>!r.pass).length;
+    const total=results.length;
+    let html=`<div class="test-summary-box">
+      <div class="ts-count"><div class="ts-val" style="color:${failed===0?'var(--green)':'var(--red)'}">${passed}/${total}</div><div class="ts-lbl">Passed</div></div>
+      <div class="ts-count"><div class="ts-val" style="color:${failed===0?'var(--green)':'var(--red)'}">${failed}</div><div class="ts-lbl">Failed</div></div>
+      <div class="ts-note">${failed===0?'All checks passed — instrument logic intact.':failed+' issue'+(failed!==1?'s':'')+' found.'}</div>
+    </div>`;
+    let lastSuite='';
+    results.forEach(r=>{
+      if(r.suite!==lastSuite){
+        lastSuite=r.suite;
+        html+=`<div class="test-group"><div class="test-group-name">${r.suite}</div>`;
+      }
+      html+=`<div class="test-row ${r.pass?'t-pass':'t-fail'}"><span class="test-icon">${r.pass?'✓':'✗'}</span><span class="test-name">${r.name}</span><span class="test-vals">${r.got} / <em>${r.exp}</em></span></div>`;
+    });
+    html+='</div>';
+    document.getElementById('testsResults').innerHTML=html;
+    btn.disabled=false; btn.textContent='Run all tests ▸';
+  }, 20);
+}
+
+/* ══════════════════════════════════════════════════════
+   RESIZE + INIT
+══════════════════════════════════════════════════════ */
+let resizeTimer=null;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(onParam, 80);
+});
+
+setPreset('default');
+</script>
+</body>
+</html>

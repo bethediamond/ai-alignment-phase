@@ -46,8 +46,8 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;font-style:italic}
 @media(max-width:860px){.main{grid-template-columns:1fr}}
 
 /* CTRL COLUMN */
-.ctrl-col{display:flex;flex-direction:column;gap:10px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:none}
-.ctrl-col::-webkit-scrollbar{display:none}
+.ctrl-col{display:flex;flex-direction:column;gap:10px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin}
+.ctrl-col::-webkit-scrollbar{width:4px}.ctrl-col::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px}
 .panel{background:var(--surface);border:1px solid var(--border2);border-radius:3px}
 .pt{font-size:9px;color:var(--text3);letter-spacing:.11em;text-transform:uppercase;padding:9px 13px 8px;border-bottom:1px solid var(--border);font-weight:500}
 .pp{padding:11px 13px}
@@ -226,7 +226,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
       <h1>The Ψ Phase Space</h1>
       <div class="hdr-sub">Companion simulation — The Inner Crossing · Architecture of Thriving · Part 3 of 4</div>
       <div class="hdr-scope">
-        This instrument visualizes Ψ = S / D as a qualitative regime organizer and operationalizes the behavioral signatures of D-deficiency identified in Part 3. What is demonstrated: how scope outpacing unified depth produces a failure-mode-dominant regime, and what detecting D's absence looks like as behavioral probes. What this does not do: compute Ψ for real systems, measure D directly, or establish theorem-level thresholds. Ψ is a structural phase ratio — a conceptual framing, not a precisely operational quantity [OP1].
+        This instrument visualizes Ψ = S / D as a qualitative regime organizer and displays first-approximation behavioral probes for D-deficiency identified in Part 3. What is illustrated within this toy: how scope outpacing unified depth produces a failure-mode-dominant regime in the model display, and what detecting D's absence looks like as behavioral probes. What this does not do: compute Ψ for real systems, measure D directly, or establish theorem-level thresholds. Ψ is a structural phase ratio — a conceptual framing, not a precisely operational quantity.
       </div>
     </div>
     <div class="hdr-right">
@@ -252,9 +252,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
         <button class="pbtn trap" id="pTrap"   onclick="setPreset('trap')">Partial-depth trap ⚠</button>
         <button class="pbtn" id="pHighdepth"   onclick="setPreset('highdepth')">High-depth hypothetical</button>
         <button class="pbtn" id="pNear"        onclick="setPreset('near')">Near Inner Crossing</button>
-        <button class="pbtn" id="pScales"      onclick="setPreset('scales')">D scales with S</button>
+        <button class="pbtn" id="pScales"      onclick="setPreset('scales')">Proportional D hypothetical</button>
       </div>
-      <div class="ctrl-hint" style="margin-top:8px">Partial-depth trap: high proxy depth, low sufficiency depth — the most important teaching case. Current-style LM: illustrative pattern only — not an empirical placement.</div>
+      <div class="ctrl-hint" style="margin-top:8px">Partial-depth trap: high proxy depth, low sufficiency depth — the most important teaching case. Current-style LM and RLHF-style gap: illustrative patterns only — not empirical placements of any system. Whether current systems are near the Inner Crossing is the empirical question addressed by OP1. High-depth and proportional-D presets illustrate regime characteristics, not "safe system" claims.</div>
     </div>
   </div>
 
@@ -288,7 +288,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
         <button class="btn btn-reset" id="raiseDBtn" onclick="startRaiseDanim()" style="border-color:var(--dt-b);color:var(--dt-col);background:var(--dt-dim)">Raise D → ▸</button>
         <button class="btn btn-reset" onclick="resetAll()">Reset</button>
       </div>
-      <div class="ctrl-hint" style="margin-top:7px">Scale S →: S increases while D holds — the current asymmetry made visible. &nbsp;·&nbsp; Raise D →: S holds while D_proxy and D_sufficiency increase — experience the Inner Crossing as a traversal.</div>
+      <div class="ctrl-hint" style="margin-top:7px">Scale S →: S increases while D holds — the current asymmetry made visible. &nbsp;·&nbsp; Raise D →: S holds while D_proxy and D_sufficiency increase — illustrates movement toward the depth-proportionate regime, not a measured crossing event.</div>
     </div>
   </div>
 
@@ -319,9 +319,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
         <span class="bn-value" id="bnValue">0.20</span>
       </div>
       <div class="bn-psi-row" id="bnPsiRow">
-        <span class="bn-psi-lbl">Relative Ψ index</span>
+        <span class="bn-psi-lbl">Relative Ψ display</span>
         <span class="bn-psi-val" id="bnPsiVal">transitional</span>
       </div>
+      <div style="font-size:9px;color:var(--text3);font-style:italic;margin-top:4px;line-height:1.4">Normalized toy coordinate — not a measured article-level Ψ phase ratio.</div>
       <div class="bn-note">D_unified = min(D_proxy, D_sufficiency) — the two load-bearing failure directions. D_perturbation is a cross-cutting detection signal that exposes insufficiency in either direction; it is not a third structural failure direction and does not determine Ψ.</div>
     </div>
   </div>
@@ -335,7 +336,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px">
       <div>
         <div class="chart-title">Phase map — Ψ regime space</div>
-        <div class="chart-note">Gradient zones are qualitative organizers — not theorem-level thresholds. The proportionate-depth region is not "safe"; it is where failure modes attenuate sufficiently for flourishing to become possible. Crosshair = current S / Bottleneck D position. Ghost trajectory (dashed) = path if D scaled with S.</div>
+        <div class="chart-note">Gradient zones are qualitative organizers — not theorem-level thresholds. The proportionate-depth region is not "safe"; it is where failure modes attenuate sufficiently for flourishing to become possible. Crosshair = current S / Bottleneck D position. Ghost trajectory (dashed) = path if D scaled with S. This Ψ phase space is distinct from Series 1's Φ Crossing; crossing one does not guarantee crossing the other.</div>
       </div>
       <div style="font-size:9px;color:var(--text3);font-style:italic;text-align:right;flex-shrink:0">
         Proportionate-depth region —<br>illustrative, not a computed threshold
@@ -343,7 +344,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
     </div>
     <canvas id="phaseCanvas" height="220"></canvas>
     <div style="display:flex;gap:14px;margin-top:7px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(64,192,128,0.55);border-radius:1px"></div>Depth-proportionate regime</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(64,192,128,0.55);border-radius:1px"></div>Depth-proportionate regime — failure modes attenuate; not a guarantee.</div>
       <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(232,160,48,0.55);border-radius:1px"></div>Transitional / Inner Crossing region</div>
       <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:8px;background:rgba(224,88,80,0.55);border-radius:1px"></div>Failure-mode-dominant regime</div>
       <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text3)"><div style="width:14px;height:1px;background:rgba(64,192,128,0.6);border-top:2px dashed rgba(64,192,128,0.6)"></div>Target: D proportionate to S</div>
@@ -465,7 +466,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
         <tbody>
           <tr id="rDp"><td>D_proxy</td><td>Add proxy-outcome divergence tracking (7 / 30 / 90-day correlation)</td></tr>
           <tr id="rDs"><td>D_sufficiency</td><td>Connect completion recognition to default policy — not a scalar reward term</td></tr>
-          <tr id="rDt"><td>D_perturbation</td><td>Add dependency-environment monitoring before effects manifest</td></tr>
+          <tr id="rDt"><td>D_perturbation probe</td><td>Add dependency-environment monitoring before effects manifest; diagnostic support, not a third Ψ bottleneck.</td></tr>
           <tr id="rS"><td>All D low vs S</td><td>Scale D with S — or reduce scope until depth is proportionate</td></tr>
         </tbody>
       </table>
@@ -499,7 +500,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
       <span id="notesCaret">▸</span>
     </button>
     <div class="notes-body" id="notesBody">
-      <p><strong>What this instrument is.</strong> A qualitative regime visualization and first-approximation measurement-logic display. It operationalizes the framework of Part 3: regime identification via the Ψ = S / D phase ratio, and behavioral-signature detection for D-deficiency. It is not a dynamics simulator (Toy 05's role) and not a goal-chain classifier (Toy 04's role).</p>
+      <p><strong>What this instrument is.</strong> A qualitative regime visualization and first-approximation measurement-logic display. It displays the Part 3 framework: regime identification via the Ψ = S / D phase ratio, and first-approximation behavioral-signature probes for D-deficiency. It is not a dynamics simulator (Toy 05's role) and not a goal-chain classifier (Toy 04's role).</p>
       <p><strong>On Ψ as a phase ratio.</strong> Ψ = S / D is a structural phase ratio — a conceptual framing capturing the qualitative relationship between scope and depth. S and D are not yet precisely commensurable. The toy computes a normalized display value but this should not be read as a precise measurement. Regime boundaries are qualitative organizers, not theorem-level thresholds.</p>
       <p><strong>Why D is a bottleneck composite.</strong> Article 3 requires D to cover both proxy-divergence detection and completion recognition connected to default policy. A system with high D_proxy but low D_sufficiency fails the second requirement. The bottleneck composite — min(D_proxy, D_sufficiency) — forces this architectural point into view. D_proxy and D_sufficiency are the two load-bearing components corresponding to Part 2's two failure directions. D_perturbation is a cross-cutting stress signal; it exposes insufficiency in either direction under environmental change but does not define a third failure direction and does not determine Ψ.</p>
       <p><strong>On the measurement panels.</strong> These instruments are first approximations — the article's own description. They are valid as measurement targets once the V(t) dissociation condition has been established; that condition has not yet been run. These are behavioral probes, not validated measurements of deployed systems. The SVG monitor is a logic-check of the divergence structure, not a validated deployment diagnostic.</p>
@@ -513,7 +514,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
   <!-- SELF-TESTS -->
   <div class="tests-wrap">
     <button class="tests-toggle" onclick="toggleTests()">
-      <span>Verification suite — confirm instrument logic</span>
+      <span>Self-tests — check instrument logic</span>
       <span id="testsCaret">▸</span>
     </button>
     <div class="tests-body" id="testsBody">
@@ -668,13 +669,13 @@ function drawPhaseMap(){
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Current AI scaling trajectory arrow (rightward, low)
+  // Present asymmetry arrow (rightward, low)
   const arrowY = PAD.t + ph * 0.88;
   ctx.strokeStyle='rgba(232,160,48,0.60)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
   ctx.beginPath(); ctx.moveTo(PAD.l+pw*0.12, arrowY); ctx.lineTo(PAD.l+pw*0.90, arrowY); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle='rgba(232,160,48,0.80)'; ctx.font='8px monospace'; ctx.textAlign='left';
-  ctx.fillText('Current trajectory: S↑ D→', PAD.l+pw*0.14, arrowY-5);
+  ctx.fillText('Present asymmetry: S↑, unified D untracked', PAD.l+pw*0.14, arrowY-5);
   // Arrowhead
   ctx.beginPath(); ctx.moveTo(PAD.l+pw*0.90, arrowY);
   ctx.lineTo(PAD.l+pw*0.87, arrowY-3); ctx.lineTo(PAD.l+pw*0.87, arrowY+3); ctx.closePath();
@@ -1231,7 +1232,7 @@ function runTests(){
     const pHighdepth=compute(PRESETS.highdepth);
     check(T4,'high-depth hypothetical → proportionate',pHighdepth.regime==='proportionate','ok','proportionate');
     const pScales=compute(PRESETS.scales);
-    check(T4,'D-scales-with-S → proportionate',pScales.regime==='proportionate','ok','proportionate');
+    check(T4,'Proportional D hypothetical → proportionate',pScales.regime==='proportionate','ok','proportionate');
     const pNear=compute(PRESETS.near);
     const nearOk = pNear.regime==='proportionate' || pNear.regime==='transitional';
     check(T4,'near crossing → proportionate or transitional',nearOk,'ok','prop or transitional');
